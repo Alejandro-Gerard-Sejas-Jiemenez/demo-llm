@@ -1,0 +1,40 @@
+root ::= "{" ws module-pair "," ws operation-pair "," ws method-pair "," ws endpoint-pair "," ws data-pair ws "}"
+
+module-pair ::= "\"module\"" ws ":" ws module
+operation-pair ::= "\"operation\"" ws ":" ws operation
+method-pair ::= "\"method\"" ws ":" ws method
+endpoint-pair ::= "\"endpoint\"" ws ":" ws endpoint
+data-pair ::= "\"data\"" ws ":" ws object
+
+module ::= "\"usuario\"" | "\"inventario\"" | "\"venta\"" | "\"compra\""
+
+operation ::= "\"crear\"" | "\"actualizar\"" | "\"obtener\"" | "\"listar\"" |
+  "\"crear_producto\"" | "\"actualizar_producto\"" | "\"aumentar_stock\"" |
+  "\"disminuir_stock\"" | "\"crear_detalle\"" | "\"anular\""
+
+method ::= "\"GET\"" | "\"POST\"" | "\"PUT\"" | "\"DELETE\""
+
+endpoint ::= "\"/usuario/crear\"" | "\"/usuario/actualizar\"" |
+  "\"/usuario/obtener/{id}\"" | "\"/usuario/listar\"" |
+  "\"/inventario/crear\"" | "\"/inventario/actualizar\"" |
+  "\"/inventario/aumentar_stock\"" | "\"/inventario/disminuir_stock\"" |
+  "\"/venta/crear\"" | "\"/detalle_venta/crear\"" | "\"/venta/anular\"" |
+  "\"/compra/crear\"" | "\"/detalle_compra/crear\"" | "\"/compra/anular\""
+
+object ::= "{" ws (members)? ws "}"
+members ::= pair (ws "," ws pair)*
+pair ::= string ws ":" ws value
+value ::= string | number | object | array | "true" | "false" | "null"
+array ::= "[" ws (value (ws "," ws value)*)? ws "]"
+
+string ::= "\"" chars? "\""
+chars ::= char+
+char ::= [^"\\\x00-\x1F] | "\\" (["\\/bfnrt] | "u" hex hex hex hex)
+hex ::= [0-9a-fA-F]
+
+number ::= "-"? int frac? exp?
+int ::= "0" | [1-9] [0-9]*
+frac ::= "." [0-9]+
+exp ::= [eE] [-+]? [0-9]+
+
+ws ::= [ \t\n\r]*

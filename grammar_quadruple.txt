@@ -1,0 +1,141 @@
+Formal grammar for Serverlest_Topicos JSON generation
+
+G = (N, V, S, R)
+
+1. N - Nodes / non-terminal symbols
+
+These are the internal grammar nodes used to build the JSON response:
+
+N = {
+  root,
+  module-pair,
+  operation-pair,
+  method-pair,
+  endpoint-pair,
+  data-pair,
+  module,
+  operation,
+  method,
+  endpoint,
+  object,
+  members,
+  pair,
+  value,
+  array,
+  string,
+  chars,
+  char,
+  hex,
+  number,
+  int,
+  frac,
+  exp,
+  ws
+}
+
+2. V - Vertices / grammar transitions
+
+These are the allowed transitions between grammar nodes:
+
+V = {
+  root -> module-pair,
+  root -> operation-pair,
+  root -> method-pair,
+  root -> endpoint-pair,
+  root -> data-pair,
+  data-pair -> object,
+  object -> members,
+  members -> pair,
+  pair -> string,
+  pair -> value,
+  value -> string,
+  value -> number,
+  value -> object,
+  value -> array,
+  array -> value,
+  string -> chars,
+  chars -> char,
+  char -> hex,
+  number -> int,
+  number -> frac,
+  number -> exp
+}
+
+3. S - Terminal symbols
+
+These are the concrete symbols that can appear in the model output:
+
+S = {
+  "{", "}", "[", "]", ":", ",",
+  "module", "operation", "method", "endpoint", "data",
+  "usuario", "inventario", "venta", "compra",
+  "crear", "actualizar", "obtener", "listar",
+  "crear_producto", "actualizar_producto", "aumentar_stock",
+  "disminuir_stock", "crear_detalle", "anular",
+  "GET", "POST", "PUT", "DELETE",
+  "/usuario/crear",
+  "/usuario/actualizar",
+  "/usuario/obtener/{id}",
+  "/usuario/listar",
+  "/inventario/crear",
+  "/inventario/actualizar",
+  "/inventario/aumentar_stock",
+  "/inventario/disminuir_stock",
+  "/venta/crear",
+  "/detalle_venta/crear",
+  "/venta/anular",
+  "/compra/crear",
+  "/detalle_compra/crear",
+  "/compra/anular",
+  "true", "false", "null",
+  letters, digits, whitespace
+}
+
+4. R - Production rules
+
+The production rules are implemented in grammar.gbnf. The main rules are:
+
+root ::= "{" ws module-pair "," ws operation-pair "," ws method-pair "," ws endpoint-pair "," ws data-pair ws "}"
+
+module-pair ::= "\"module\"" ws ":" ws module
+operation-pair ::= "\"operation\"" ws ":" ws operation
+method-pair ::= "\"method\"" ws ":" ws method
+endpoint-pair ::= "\"endpoint\"" ws ":" ws endpoint
+data-pair ::= "\"data\"" ws ":" ws object
+
+module ::= "\"usuario\"" | "\"inventario\"" | "\"venta\"" | "\"compra\""
+
+operation ::= "\"crear\"" | "\"actualizar\"" | "\"obtener\"" | "\"listar\"" |
+  "\"crear_producto\"" | "\"actualizar_producto\"" | "\"aumentar_stock\"" |
+  "\"disminuir_stock\"" | "\"crear_detalle\"" | "\"anular\""
+
+method ::= "\"GET\"" | "\"POST\"" | "\"PUT\"" | "\"DELETE\""
+
+endpoint ::= "\"/usuario/crear\"" | "\"/usuario/actualizar\"" |
+  "\"/usuario/obtener/{id}\"" | "\"/usuario/listar\"" |
+  "\"/inventario/crear\"" | "\"/inventario/actualizar\"" |
+  "\"/inventario/aumentar_stock\"" | "\"/inventario/disminuir_stock\"" |
+  "\"/venta/crear\"" | "\"/detalle_venta/crear\"" | "\"/venta/anular\"" |
+  "\"/compra/crear\"" | "\"/detalle_compra/crear\"" | "\"/compra/anular\""
+
+object ::= "{" ws (members)? ws "}"
+members ::= pair (ws "," ws pair)*
+pair ::= string ws ":" ws value
+value ::= string | number | object | array | "true" | "false" | "null"
+array ::= "[" ws (value (ws "," ws value)*)? ws "]"
+
+5. Initial node
+
+The initial node is:
+
+root
+
+This means every model response must start as a complete JSON object with this structure:
+
+{
+  "module": "...",
+  "operation": "...",
+  "method": "...",
+  "endpoint": "...",
+  "data": {}
+}
